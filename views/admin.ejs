@@ -1,0 +1,187 @@
+<%- include('partials/head') %>
+<body class="pagina-admin">
+  <div class="fondo-granos" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <header class="topbar">
+    <a href="/panel" class="logo">
+      <span class="logo-icono">☕</span>
+      <span class="logo-texto">Cafetería <strong>ITSU</strong> · Administración</span>
+    </a>
+    <a href="/panel" class="btn-admin">← Pantalla de turnos</a>
+  </header>
+
+  <main class="admin">
+
+    <section class="admin-cabecera">
+      <div>
+        <h1>Resumen de ventas</h1>
+        <p class="admin-sub"><%= esHoy ? 'Hoy, ' : '' %><%= new Date(fecha + 'T12:00:00').toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) %></p>
+      </div>
+      <form class="selector-fecha" method="get" action="/admin">
+        <label for="fecha">📅 Ver otro día</label>
+        <input type="date" id="fecha" name="fecha" value="<%= fecha %>" onchange="this.form.submit()">
+      </form>
+    </section>
+
+    <section class="kpis">
+      <div class="kpi" style="--i:0">
+        <span class="kpi-icono">🧾</span>
+        <strong class="contar" data-valor="<%= resumen.pedidos %>">0</strong>
+        <small>Pedidos</small>
+      </div>
+      <div class="kpi kpi-dinero" style="--i:1">
+        <span class="kpi-icono">💰</span>
+        <strong class="contar" data-valor="<%= resumen.ganancias %>" data-dinero="1">$0</strong>
+        <small>Ganancias (total vendido)</small>
+      </div>
+      <div class="kpi" style="--i:2">
+        <span class="kpi-icono">🧮</span>
+        <strong class="contar" data-valor="<%= resumen.promedio %>" data-dinero="1">$0</strong>
+        <small>Promedio por pedido</small>
+      </div>
+      <div class="kpi" style="--i:3">
+        <span class="kpi-icono">🥐</span>
+        <strong class="contar" data-valor="<%= resumen.piezas %>">0</strong>
+        <small>Productos vendidos</small>
+      </div>
+    </section>
+
+    <div class="admin-grid">
+
+      <section class="tarjeta-admin">
+        <h2>🏆 Lo más vendido</h2>
+        <% if (masVendidos.length === 0) { %>
+          <div class="admin-vacio"><span>📭</span><p>Sin ventas este día</p></div>
+        <% } else { const max = masVendidos[0].cantidad; %>
+          <ul class="ranking">
+            <% masVendidos.forEach((m, i) => { %>
+              <li style="--i:<%= i %>">
+                <span class="rk-emoji"><%= m.emoji %></span>
+                <div class="rk-info">
+                  <div class="rk-fila"><span><%= m.nombre %></span><strong><%= m.cantidad %> pzas</strong></div>
+                  <div class="rk-barra"><span style="--ancho: <%= Math.round(m.cantidad / max * 100) %>%"></span></div>
+                </div>
+              </li>
+            <% }) %>
+          </ul>
+        <% } %>
+      </section>
+
+      <section class="tarjeta-admin">
+        <h2>🧾 Pedidos del día <span class="contador-col"><%= pedidos.length %></span></h2>
+        <% if (pedidos.length === 0) { %>
+          <div class="admin-vacio"><span>☕</span><p>No hubo pedidos este día</p></div>
+        <% } else { %>
+          <div class="tabla-scroll">
+            <table class="tabla">
+              <thead><tr><th>Turno</th><th>Nombre</th><th>Hora</th><th>Estado</th><th>Total</th></tr></thead>
+              <tbody>
+                <% pedidos.forEach(p => { %>
+                  <tr>
+                    <td><span class="tb-turno"><%= p.turno %></span></td>
+                    <td><%= p.nombre %></td>
+                    <td><%= new Date(p.fecha).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }) %></td>
+                    <td><span class="tb-estado tb-<%= p.estado %>"><%= { pendiente: 'Recibido', preparacion: 'Preparando', listo: 'Listo', entregado: 'Entregado', cancelado: 'Cancelado' }[p.estado] %></span></td>
+                    <td><strong>$<%= Number(p.total).toFixed(2) %></strong></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+    </div>
+
+    <div class="admin-grid">
+
+      <section class="tarjeta-admin">
+        <h2>➕ Agregar producto al menú</h2>
+        <form id="formProducto" class="form-producto" autocomplete="off">
+          <div class="vista-previa">
+            <div class="vp-emoji" id="vpEmoji">❔</div>
+            <div>
+              <strong id="vpNombre">Nombre del producto</strong>
+              <span id="vpPrecio">$0.00</span>
+            </div>
+          </div>
+
+          <label>Nombre
+            <input type="text" name="nombre" id="pNombre" maxlength="60" placeholder="Ej. Chilaquiles" required>
+          </label>
+          <div class="fila-2">
+            <label>Precio
+              <input type="number" name="precio" id="pPrecio" min="1" max="10000" step="0.50" placeholder="45.00" required>
+            </label>
+            <label>Categoría
+              <input type="text" name="categoria" list="listaCategorias" maxlength="30" placeholder="Elige o escribe" required>
+              <datalist id="listaCategorias">
+                <% categorias.forEach(c => { %><option value="<%= c %>"><% }) %>
+              </datalist>
+            </label>
+          </div>
+          <label>Descripción <small>(opcional)</small>
+            <input type="text" name="descripcion" maxlength="150" placeholder="Ej. Verdes o rojos, con crema y queso">
+          </label>
+
+          <span class="etiqueta">Elige un emoji</span>
+          <div class="emojis" id="emojis" role="radiogroup">
+            <% emojis.forEach(e => { %>
+              <button type="button" class="emoji-op" data-emoji="<%= e %>" role="radio" aria-checked="false"><%= e %></button>
+            <% }) %>
+          </div>
+          <input type="hidden" name="emoji" id="pEmoji">
+
+          <button type="submit" class="btn-confirmar" id="btnGuardar">
+            <span class="btn-texto">Guardar producto</span><span class="spinner"></span>
+          </button>
+        </form>
+      </section>
+
+      <section class="tarjeta-admin">
+        <h2>📋 Productos del menú <span class="contador-col" id="cntProductos"><%= productos.length %></span></h2>
+        <p class="admin-ayuda">Apaga un producto cuando se acabe; en el celular saldrá como <strong>Agotado</strong>.</p>
+        <ul class="lista-productos" id="listaProductos">
+          <% productos.forEach(p => { %>
+            <li class="lp <%= p.disponible ? '' : 'apagado' %>" data-id="<%= p.id %>">
+              <span class="lp-emoji"><%= p.emoji %></span>
+              <div class="lp-info">
+                <strong><%= p.nombre %></strong>
+                <small><%= p.categoria %> · $<%= Number(p.precio).toFixed(2) %></small>
+              </div>
+              <label class="switch" title="Disponible">
+                <input type="checkbox" <%= p.disponible ? 'checked' : '' %>>
+                <span class="slider"></span>
+              </label>
+            </li>
+          <% }) %>
+        </ul>
+      </section>
+    </div>
+
+    <section class="zona-pruebas">
+      <div>
+        <h2>🧪 Zona de pruebas</h2>
+        <p>Borra todos los pedidos de hoy y el turno vuelve a empezar en 1. Úsalo antes de abrir la venta para quitar los pedidos de prueba.</p>
+      </div>
+      <button class="btn-peligro" id="btnReiniciar">🗑️ Borrar pedidos de hoy</button>
+    </section>
+  </main>
+
+  <div class="modal-nombre" id="modalConfirmar" aria-hidden="true">
+    <div class="modal-caja">
+      <div class="modal-emoji">⚠️</div>
+      <h2>¿Borrar los pedidos de hoy?</h2>
+      <p>Se eliminan todos los pedidos de hoy y no se pueden recuperar.</p>
+      <div class="fila-2">
+        <button class="btn-secundario" id="cancelarBorrar">Cancelar</button>
+        <button class="btn-peligro" id="confirmarBorrar">Sí, borrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

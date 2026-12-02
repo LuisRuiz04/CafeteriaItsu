@@ -1,0 +1,104 @@
+<%- include('partials/head') %>
+<body>
+  <div class="fondo-granos" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <%- include('partials/header') %>
+
+  <section class="hero">
+    <div class="hero-texto">
+      <p class="hero-saludo">¡Hola<span id="saludoNombre"></span>! 👋 <button class="btn-cambiar" id="cambiarNombre" hidden>cambiar</button></p>
+      <h1>Pide tu café <span class="resaltado">sin hacer fila</span></h1>
+      <p class="hero-sub">Elige, confirma y recibe tu turno. Te avisamos cuando esté listo.</p>
+      <a href="#" class="chip-turno" id="chipTurno" hidden><span class="punto"></span> Ver mi turno <span id="chipTurnoNum"></span> →</a>
+    </div>
+    <div class="taza" aria-hidden="true">
+      <div class="vapor"><span></span><span></span><span></span></div>
+      <div class="taza-cuerpo"><div class="taza-cafe"></div></div>
+      <div class="taza-asa"></div>
+      <div class="taza-plato"></div>
+    </div>
+  </section>
+
+  <nav class="chips" id="chips">
+    <button class="chip activo" data-cat="todo">✨ Todo</button>
+    <% categorias.forEach(cat => { %>
+      <button class="chip" data-cat="<%= cat %>"><%= cat %></button>
+    <% }) %>
+  </nav>
+
+  <main class="grid" id="grid">
+    <% productos.forEach((p, i) => { %>
+      <article class="card <%= p.disponible ? '' : 'agotado' %>"
+               style="--i: <%= i %>"
+               data-id="<%= p.id %>"
+               data-nombre="<%= p.nombre %>"
+               data-precio="<%= Number(p.precio).toFixed(2) %>"
+               data-emoji="<%= p.emoji %>"
+               data-cat="<%= p.categoria %>">
+        <div class="card-emoji"><span><%= p.emoji %></span></div>
+        <div class="card-info">
+          <h3><%= p.nombre %></h3>
+          <p><%= p.descripcion %></p>
+        </div>
+        <div class="card-pie">
+          <span class="precio">$<%= Number(p.precio).toFixed(2) %></span>
+          <% if (p.disponible) { %>
+            <button class="btn-agregar" aria-label="Agregar <%= p.nombre %>">+</button>
+          <% } else { %>
+            <span class="etiqueta-agotado">Agotado</span>
+          <% } %>
+        </div>
+      </article>
+    <% }) %>
+  </main>
+
+  <button class="fab" id="fab" aria-label="Ver mi pedido">
+    <span class="fab-icono">🛒</span>
+    <span class="fab-texto">Mi pedido</span>
+    <span class="fab-total" id="fabTotal">$0.00</span>
+    <span class="badge" id="badge">0</span>
+  </button>
+
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer" id="drawer" aria-label="Mi pedido">
+    <div class="drawer-asa"></div>
+    <div class="drawer-cabecera">
+      <h2>Mi pedido</h2>
+      <button class="btn-cerrar" id="cerrar" aria-label="Cerrar">✕</button>
+    </div>
+    <ul class="lista" id="lista"></ul>
+    <div class="vacio" id="vacio">
+      <div class="vacio-emoji">🥤</div>
+      <p>Tu pedido está vacío</p>
+      <small>Agrega algo rico del menú</small>
+    </div>
+    <div class="drawer-pie">
+      <div class="total-fila">
+        <span>Total</span>
+        <strong id="total">$0.00</strong>
+      </div>
+      <button class="btn-confirmar" id="confirmar" disabled>
+        <span class="btn-texto">Confirmar pedido</span>
+        <span class="spinner"></span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="modal-nombre" id="modalNombre" aria-hidden="true">
+    <form class="modal-caja" id="formNombre" autocomplete="off">
+      <div class="modal-emoji">🙋</div>
+      <h2>¿Cómo te llamas?</h2>
+      <p>Tu nombre aparecerá en la pantalla junto con tu turno.</p>
+      <input type="text" id="inputNombre" maxlength="30" placeholder="Ej. Luis Ruiz" required>
+      <small class="modal-error" id="errorNombre"></small>
+      <button type="submit" class="btn-confirmar"><span class="btn-texto">Continuar →</span></button>
+    </form>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/js/menu.js"></script>
+</body>
+</html>

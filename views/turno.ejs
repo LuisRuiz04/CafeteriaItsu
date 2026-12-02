@@ -1,0 +1,66 @@
+<%- include('partials/head') %>
+<body class="pagina-turno">
+  <canvas id="confeti" aria-hidden="true"></canvas>
+  <%- include('partials/header') %>
+
+  <main class="turno-contenedor" id="turno" data-id="<%= pedido.id %>" data-estado="<%= pedido.estado %>">
+    <div class="check">
+      <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M14 27 l8 8 l16 -17"/></svg>
+    </div>
+    <h1 class="turno-titulo" id="titulo">¡Pedido registrado!</h1>
+
+    <div class="ticket">
+      <p class="ticket-label">Tu número de turno</p>
+      <div class="turno-numero">
+        <span class="anillo"></span>
+        <span class="anillo a2"></span>
+        <span id="numero" data-turno="<%= pedido.turno %>"><%= pedido.turno %></span>
+      </div>
+      <p class="turno-nombre"><%= pedido.nombre %></p>
+
+      <div class="pasos" id="pasos">
+        <div class="barra"><span id="barraLlena"></span></div>
+        <div class="paso" data-paso="pendiente"><span class="paso-icono">📝</span><small>Recibido</small></div>
+        <div class="paso" data-paso="preparacion"><span class="paso-icono">🔥</span><small>Preparando</small></div>
+        <div class="paso" data-paso="listo"><span class="paso-icono">✅</span><small>¡Listo!</small></div>
+      </div>
+      <p class="estado-texto" id="estadoTexto"></p>
+
+      <div class="ticket-corte"></div>
+
+      <ul class="ticket-lista">
+        <% pedido.detalle.forEach((d, i) => { %>
+          <li style="--i: <%= i %>">
+            <span class="tl-emoji"><%= d.emoji %></span>
+            <span class="tl-nombre"><%= d.cantidad %> × <%= d.nombre %></span>
+            <span class="tl-precio">$<%= (d.cantidad * Number(d.precio_unitario)).toFixed(2) %></span>
+          </li>
+        <% }) %>
+      </ul>
+      <div class="ticket-total">
+        <span>Total</span>
+        <strong>$<%= Number(pedido.total).toFixed(2) %></strong>
+      </div>
+      <p class="ticket-hora">
+        Pedido #<%= pedido.id %> ·
+        <%= new Date(pedido.fecha).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }) %>
+      </p>
+    </div>
+
+    <p class="turno-nota" id="nota">Esta página se actualiza sola. Te avisamos aquí cuando esté listo.</p>
+    <a href="/" class="btn-secundario">← Hacer otro pedido</a>
+  </main>
+
+  <div class="despedida" id="despedida">
+    <div class="despedida-caja">
+      <div class="despedida-emoji">😋</div>
+      <h2>¡Buen provecho!</h2>
+      <p>Ya recogiste tu pedido. Gracias por usar Cafetería ITSU.</p>
+      <a href="/" class="btn-confirmar"><span class="btn-texto">Pedir otra cosa →</span></a>
+      <div class="barra-regreso"><span></span></div>
+    </div>
+  </div>
+
+  <script src="/js/turno.js"></script>
+</body>
+</html>
